@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Taller 2 — API servicios_digitales</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 2rem; }
+    h1 { color: #38bdf8; margin-bottom: .5rem; }
+    .subtitle { color: #94a3b8; margin-bottom: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .card { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+    .card h3 { color: #38bdf8; margin-bottom: .75rem; font-size: 1rem; }
+    .card button { background: #2563eb; color: white; border: none; padding: .5rem 1rem; border-radius: 6px; cursor: pointer; margin: .25rem; font-size: .85rem; }
+    .card button:hover { background: #1d4ed8; }
+    .card button.post { background: #16a34a; }
+  .card button.put { background: #d97706; }
+  .card button.delete { background: #dc2626; }
+    #output { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; min-height: 300px; overflow: auto; }
+    #output pre { white-space: pre-wrap; word-break: break-all; font-size: .85rem; color: #a5f3fc; }
+    .status { display: inline-block; padding: .25rem .75rem; border-radius: 20px; font-size: .8rem; margin-bottom: 1rem; }
+    .status.ok { background: #166534; color: #86efac; }
+    .status.err { background: #7f1d1d; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <h1>🚀 API REST — servicios_digitales</h1>
+  <p class="subtitle">Taller 2 · UDH_B1 Base de Datos II · Flask + MariaDB</p>
+  <div id="healthStatus" class="status">Verificando...</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>👥 Usuarios</h3>
+      <button onclick="call('GET','/api/usuarios')">GET /usuarios</button>
+      <button onclick="call('GET','/api/usuarios/2')">GET /usuarios/2</button>
+      <button class="post" onclick="call('POST','/api/usuarios', {nombre:'Camila',apellido:'Becker',email:'camila@empresa.com',id_rol:1})">POST crear</button>
+      <button class="put" onclick="call('PUT','/api/usuarios/2', {telefono:'6999-9999'})">PUT actualizar</button>
+      <button class="delete" onclick="call('DELETE','/api/usuarios/7')">DELETE lógico</button>
+    </div>
+    <div class="card">
+      <h3>🛠️ Servicios</h3>
+      <button onclick="call('GET','/api/servicios')">GET /servicios</button>
+      <button class="post" onclick="call('POST','/api/servicios', {nombre:'API Gateway',precio:45.00,tipo:'SUSCRIPCION',descripcion:'Gateway empresarial'})">POST crear</button>
+    </div>
+    <div class="card">
+      <h3>📋 Contrataciones</h3>
+      <button onclick="call('GET','/api/contrataciones')">GET /contrataciones</button>
+      <button class="post" onclick="call('POST','/api/contrataciones', {id_usuario:2,id_servicio:3,fecha_inicio:'2026-07-09'})">POST crear</button>
+    </div>
+  </div>
+
+  <div id="output"><pre>Selecciona un endpoint para probar la API...</pre></div>
+
+  <script>
+    const BASE = 'http://localhost:5000';
+    async function call(method, path, body) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const out = document.getElementById('output');
+      out.innerHTML = `<pre>⏳ ${method} ${path}...</pre>`;
+      try {
+        const res = await fetch(BASE + path, opts);
+        const data = await res.json();
+        out.innerHTML = `<pre>✅ ${method} ${path} → HTTP ${res.status}\n\n${JSON.stringify(data, null, 2)}</pre>`;
+      } catch (e) {
+        out.innerHTML = `<pre>❌ Error: ${e.message}</pre>`;
+      }
+    }
+    fetch(BASE + '/api/health').then(r => r.json()).then(d => {
+      const el = document.getElementById('healthStatus');
+      el.textContent = `✅ ${d.servicio} — ${d.status}`;
+      el.className = 'status ok';
+    }).catch(() => {
+      const el = document.getElementById('healthStatus');
+      el.textContent = '❌ API no disponible';
+      el.className = 'status err';
+    });
+  </script>
+</body>
+</html>
